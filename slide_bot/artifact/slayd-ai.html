@@ -64,6 +64,10 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
 .sl blockquote{margin:0;flex:1;border-radius:2cqw;padding:5cqw;display:flex;flex-direction:column;justify-content:center;font-size:4.2cqw}
 .sl blockquote small{display:block;margin-top:3cqw;font-size:2.8cqw}
 .manual{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.mode{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:16px}
+.mode b{white-space:nowrap}
+.mode a{color:var(--em);font-weight:700}
+.openchat{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;margin-bottom:10px}
 .manual ol{margin:0 0 10px;padding-left:20px;font-size:15px}
 .manual textarea{min-height:90px;font-size:14px}
 .notes{margin-top:12px;font-size:15px;color:var(--muted)}
@@ -76,6 +80,7 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
   <p class="lede">Bir daqiqada tayyor PowerPoint (.pptx). API kaliti shart emas: Claude so'rovi sizning claude.ai akkauntingiz orqali ishlaydi.</p>
   <div class="app">
     <form id="form">
+      <div class="mode" id="mode" role="status"><b>Tekshirilmoqda…</b></div>
       <label class="h" for="topic">Taqdimot mavzusi</label>
       <textarea id="topic" maxlength="1500" placeholder="Masalan: Amir Temur davlati, 10-sinf uchun"></textarea>
       <div class="chips" id="chips"></div>
@@ -92,10 +97,10 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
       <div class="manual" id="manual" hidden>
         <label class="h">Claude chati orqali (zaxira yo'l)</label>
         <ol>
-          <li>"So'rovni nusxalash" ni bosing.</li>
-          <li>claude.ai da yangi chat oching va so'rovni yuboring.</li>
-          <li>Claude javobini to'liq nusxalab, pastga qo'ying.</li>
+          <li>Pastdagi tugma so'rov yozilgan Claude chatini ochadi, uni yuboring.</li>
+          <li>Claude javobini to'liq nusxalab, shu yerga qo'ying.</li>
         </ol>
+        <a class="openchat" id="openchat" href="https://claude.ai/new" target="_blank" rel="noopener">Claude chatida ochish ↗</a>
         <div class="row2" style="margin:0 0 10px"><button class="ghost" id="copy" type="button">So'rovni nusxalash</button></div>
         <textarea id="prm" readonly aria-label="Claude uchun so'rov" hidden></textarea>
         <textarea id="paste" placeholder="Claude javobini (JSON) shu yerga qo'ying"></textarea>
@@ -274,7 +279,8 @@ $("#stop").onclick = () => state.ctl?.abort();
 function showManual(topic) {
   $("#manual").hidden = false;
   $("#prm").value = prompt(topic, state.count);
-  msg("Claude'ga to'g'ridan-to'g'ri ulanib bo'lmadi. Pastdagi 3 qadam bilan davom eting.", true);
+  $("#openchat").href = "https://claude.ai/new?q=" + encodeURIComponent($("#prm").value);
+  msg("So'rov tayyor. Pastdagi 2 qadam bilan davom eting.");
   $("#manual").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 $("#copy").onclick = async () => {
@@ -370,6 +376,18 @@ $("#dl").onclick = async () => {
     else msg("Faylni saqlab bo'lmadi, qayta urinib ko'ring.", true);
   }
 };
+
+const ARTIFACT_URL = "https://claude.ai/artifact/TLysPdYEBixSTvUHJsnzG1";
+let auto = null;
+sampleP.then((s) => {
+  auto = !!s;
+  const m = $("#mode");
+  if (auto) { m.replaceChildren(el("b", {}, "✓ Avtomatik rejim."), " Claude taqdimotni shu yerda yozadi."); return; }
+  $("#go").textContent = "So'rov tayyorlash";
+  const kids = [el("b", {}, "Qo'lda rejim."), " Bu oynada Claude'ga ulanib bo'lmaydi: taqdimot Claude chati orqali yasaladi."];
+  if (window.top === window && !location.hostname.startsWith("claude.ai")) kids.push(" Avtomatik rejim uchun ", el("a", { href: ARTIFACT_URL, target: "_blank", rel: "noopener" }, "claude.ai'da oching"), " (kompyuter brauzerida).");
+  m.replaceChildren(...kids);
+});
 
 window.__slayd = { buildPptx, normalize, THEMES, state, render };
 render();
