@@ -41,6 +41,7 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
 .th b{position:absolute;left:28%;top:32%;width:50%;height:12%;border-radius:3px}
 .th u{position:absolute;left:28%;top:54%;width:34%;height:9%;border-radius:3px}
 .go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--em);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.pdfbtn{margin-top:10px;background:var(--ink);color:var(--bg)}
 .go:disabled{opacity:.6;cursor:progress}
 .row2{display:flex;gap:8px;margin-top:10px}
 .ghost{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
@@ -98,9 +99,9 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
       <div class="row2">
         <button class="ghost" id="stop" type="button" disabled>To'xtatish</button>
       </div>
+      <button class="go pdfbtn" id="dlpdf" type="button">PDF yuklab olish</button>
       <div class="row2">
         <button class="ghost" id="dl" type="button">PowerPoint (.pptx)</button>
-        <button class="ghost" id="dlpdf" type="button">PDF</button>
       </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
       <div class="manual" id="manual" hidden>
@@ -282,7 +283,8 @@ $("#form").addEventListener("submit", async (e) => {
     }
     state.deck = normalize(raw); state.cur = 0; state.sample = false;
     render();
-    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
+    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. "PDF yuklab olish" ni bosing.`);
+    $("#dlpdf").focus();
   } catch (err) {
     if (err?.code === "cancelled") msg("To'xtatildi.");
     else if (["not_granted", "sampling_disabled", "capability_disabled", "capability_removed", "keyless_failed"].includes(err?.code)) { showManual(topic); if (err.code === "keyless_failed") msg("Bepul AI xizmati hozir javob bermadi. Pastdagi 2 qadam bilan davom eting.", true); }
@@ -329,7 +331,7 @@ function parseLoose(text) {
 $("#apply").onclick = () => {
   try {
     state.deck = normalize(parseLoose($("#paste").value)); state.cur = 0; state.sample = false; render();
-    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
+    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. "PDF yuklab olish" ni bosing.`);
   } catch { msg("Javobni o'qib bo'lmadi. Claude javobini to'liq, { dan } gacha nusxalang.", true); }
 };
 
