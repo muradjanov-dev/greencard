@@ -35,6 +35,10 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
 .th b{position:absolute;left:28%;top:32%;width:50%;height:12%;border-radius:3px}
 .th u{position:absolute;left:28%;top:54%;width:34%;height:9%;border-radius:3px}
 .go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--em);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.inapp{margin-top:12px;padding:12px;border-radius:10px;background:var(--pink);color:var(--ink);font-size:14px}
+.inapp a{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.dlink{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.dlink[aria-disabled=true]{opacity:.55;pointer-events:none}
 .pdfbtn{margin-top:10px;background:var(--ink);color:var(--bg)}
 .go:disabled{opacity:.6;cursor:progress}
 .row2{display:flex;gap:8px;margin-top:10px}
@@ -93,9 +97,10 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
       <div class="row2">
         <button class="ghost" id="stop" type="button" disabled>To'xtatish</button>
       </div>
-      <button class="go pdfbtn" id="dlpdf" type="button">PDF yuklab olish</button>
+      <div class="inapp" id="inapp" hidden></div>
+      <a class="go pdfbtn dlink" id="dlpdf" href="#" aria-disabled="true">PDF yuklab olish</a>
       <div class="row2">
-        <button class="ghost" id="dl" type="button">PowerPoint (.pptx)</button>
+        <a class="ghost dlink" id="dl" href="#" aria-disabled="true">PowerPoint (.pptx)</a>
       </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
       <div class="manual" id="manual" hidden>
@@ -200,6 +205,7 @@ function slideEl(s, t, idx, total) {
 }
 function allSlides(d) { return [{ layout: "cover", title: d.title, subtitle: d.subtitle, notes: "" }, ...d.slides]; }
 function render() {
+  schedulePrepare();
   const t = THEMES[state.theme], d = state.deck, all = allSlides(d), n = d.slides.length;
   $("#dtitle").textContent = d.title;
   $("#tag").hidden = !state.sample;
@@ -386,22 +392,19 @@ function buildPptx(d, t) {
 }
 
 const MIME = { pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", pdf: "application/pdf" };
-const baseName = () => state.deck.title.replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 60) || "taqdimot";
-
-async function saveFile(blob, ext) {
-  // To'g'ri MIME turi: aks holda ba'zi brauzerlar .pptx ni .zip qilib saqlaydi
-  const typed = new Blob([blob], { type: MIME[ext] });
-  const name = baseName() + "." + ext;
-  const downloads = await dlP;
-  if (!downloads) {
-    const url = URL.createObjectURL(typed);
-    const a = el("a", { href: url, download: name, type: MIME[ext] }); document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return msg(`Yuklab olish boshlandi: ${name}`);
-  }
-  await downloads.save({ filename: name, data: typed });
-  msg(`Saqlandi: ${name}`);
-}
+// Fayl nomi: faqat harf, raqam, probel, chiziqcha (aks holda ba'zi brauzerlar sayt nomini qo'yadi)
+// Fayl nomi faqat lotin harflarida: kirill yoki boshqa belgilar bo'lsa, brauzerlar nom o'rniga sayt manzilini qo'yadi
+const CYR = { а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ў:"o",қ:"q",ғ:"g",ҳ:"h",і:"i",ї:"yi",є:"ye",ґ:"g" };
+const baseName = () => {
+  const t = [...state.deck.title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")].map((ch) => {
+    const lo = ch.toLowerCase(), tr = CYR[lo];
+    return tr === undefined ? ch : ch === lo ? tr : tr.charAt(0).toUpperCase() + tr.slice(1);
+  }).join("");
+  return t.replace(/[^A-Za-z0-9 _-]+/g, "").replace(/\s+/g, " ").trim().slice(0, 60).replace(/ /g, "_") || "taqdimot";
+};
+// Ilova ichidagi brauzerlar (Telegram, Instagram, Facebook...) fayl nomini buzadi yoki yuklamaydi
+const INAPP = STANDALONE && /Telegram|Instagram|FBAN|FBAV|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 /* ---------- PDF: tashqi kutubxonasiz (canvas + qo'lda yozilgan PDF) ---------- */
 const PX = 120, CW = 1600, CH = 900; // 13.333 x 7.5 dyuym, 1 dyuym = 120 px
@@ -536,7 +539,7 @@ function makePdf(images, w, h) {
   return new Blob(parts, { type: "application/pdf" });
 }
 
-async function buildPdf() {
+async function buildPdf(quiet) {
   try { await document.fonts?.ready; } catch {}
   const t = THEMES[state.theme], d = state.deck, all = allSlides(d), n = d.slides.length;
   const canvas = document.createElement("canvas"); canvas.width = CW; canvas.height = CH;
@@ -545,30 +548,84 @@ async function buildPdf() {
   if (!ctx.roundRect) ctx.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
   const jpgs = [];
   for (let i = 0; i < all.length; i++) {
-    msg(`PDF tayyorlanmoqda… ${i + 1} / ${all.length}`);
+    if (!quiet) msg(`PDF tayyorlanmoqda… ${i + 1} / ${all.length}`);
     drawSlide(ctx, all[i], t, i, n);
     jpgs.push(await canvasJpeg(canvas));
   }
   return makePdf(jpgs, CW, CH);
 }
 
-async function download(kind, btn) {
-  btn.disabled = true;
-  try {
-    if (kind === "pptx") {
-      if (typeof PptxGenJS === "undefined") return msg("PowerPoint kutubxonasi yuklanmadi, sahifani yangilang.", true);
-      await saveFile(await buildPptx(state.deck, THEMES[state.theme]).write({ outputType: "blob" }), "pptx");
-    } else {
-      await saveFile(await buildPdf(), "pdf");
-    }
-  } catch (err) {
-    if (err?.code === "declined") msg("Saqlash bekor qilindi.");
-    else if (err?.code === "host_unavailable") msg("Bu ilovada fayl saqlab bo'lmaydi. Brauzerda oching.", true);
-    else { console.error(err); msg(`Faylni yasab bo'lmadi (${err?.code || err?.message || err}). Boshqa brauzerda urinib ko'ring.`, true); }
-  } finally { btn.disabled = false; }
+// Fayllar oldindan yasaladi: tugma haqiqiy havola bo'ladi va bosilganda darhol yuklanadi
+const files = { key: "", pptx: null, pdf: null, urls: [] };
+let prepTimer = null, prepRun = 0;
+const deckKey = () => state.theme + "|" + JSON.stringify(state.deck);
+function fileUrl(file) {
+  const url = URL.createObjectURL(file);
+  return { url, cleanup: () => URL.revokeObjectURL(url) };
 }
-$("#dl").onclick = (e) => download("pptx", e.currentTarget);
-$("#dlpdf").onclick = (e) => download("pdf", e.currentTarget);
+async function setLink(id, file, label) {
+  const a = $(id);
+  if (!file) { a.setAttribute("aria-disabled", "true"); a.removeAttribute("download"); a.href = "#"; a.textContent = label + " (tayyorlanmoqda…)"; return; }
+  const { url, cleanup } = fileUrl(file); files.urls.push(cleanup);
+  a.href = url; a.download = file.name; a.type = file.type; a.setAttribute("aria-disabled", "false"); a.textContent = label;
+}
+function schedulePrepare() {
+  clearTimeout(prepTimer);
+  if (files.key === deckKey()) return;
+  setLink("#dlpdf", null, "PDF yuklab olish"); setLink("#dl", null, "PowerPoint (.pptx)");
+  prepTimer = setTimeout(prepare, 150);
+}
+async function prepare() {
+  const run = ++prepRun, key = deckKey(), name = baseName();
+  try {
+    const pdf = new File([await buildPdf(true)], name + ".pdf", { type: MIME.pdf });
+    let pptx = null;
+    if (typeof PptxGenJS !== "undefined") pptx = new File([await buildPptx(state.deck, THEMES[state.theme]).write({ outputType: "blob" })], name + ".pptx", { type: MIME.pptx });
+    if (run !== prepRun) return;
+    const old = files.urls; files.urls = [];
+    Object.assign(files, { key, pdf, pptx });
+    await setLink("#dlpdf", pdf, "PDF yuklab olish");
+    if (pptx) await setLink("#dl", pptx, "PowerPoint (.pptx)"); else $("#dl").textContent = "PowerPoint kutubxonasi yuklanmadi";
+    setTimeout(() => old.forEach((f) => f()), 60000);
+  } catch (err) {
+    console.error(err);
+    if (run === prepRun) msg(`Faylni yasab bo'lmadi (${err?.message || err}). Boshqa brauzerda urinib ko'ring.`, true);
+  }
+}
+async function deliver(e, kind) {
+  const file = files.key === deckKey() && files[kind];
+  if (!file) { e.preventDefault(); return; }
+  const downloads = await dlPReady;            // claude.ai ichida: platformaning saqlash oynasi
+  if (downloads) {
+    e.preventDefault();
+    try { await downloads.save({ filename: file.name, data: file }); msg(`Saqlandi: ${file.name}`); }
+    catch (err) { msg(err?.code === "declined" ? "Saqlash bekor qilindi." : `Saqlab bo'lmadi (${err?.code || err}).`, err?.code !== "declined"); }
+    return;
+  }
+  if (canShareFile(kind)) {   // iPhone/iPad: "Fayllarga saqlash" oynasi
+    e.preventDefault();
+    try { await navigator.share({ files: [file], title: file.name }); }
+    catch (err) { if (err?.name !== "AbortError") location.href = $("#" + (kind === "pdf" ? "dlpdf" : "dl")).href; }
+    return;
+  }
+  msg(`Yuklab olinmoqda: ${file.name}`);         // boshqa brauzerlar: haqiqiy havola o'zi yuklaydi
+}
+if (INAPP) {
+  const box = $("#inapp"); box.hidden = false;
+  const page = location.href.split("#")[0];
+  const kids = [el("b", {}, "Siz ilova ichidagi brauzerdasiz."), " Bu yerda fayl nomsiz yoki buzilib yuklanishi mumkin. Saytni oddiy brauzerda oching:"];
+  if (/Android/i.test(navigator.userAgent)) {
+    kids.push(el("a", { href: "intent://" + page.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(page) + ";end" }, "Chrome'da ochish"));
+  } else {
+    kids.push(el("div", { style: { marginTop: "6px" } }, "Yuqoridagi ••• yoki ↗ belgisini bosib, \"Safari'da ochish\" ni tanlang."));
+  }
+  box.replaceChildren(...kids);
+}
+let dlPReady = null;
+dlP.then((d) => { dlPReady = d; });
+const canShareFile = (kind) => { const f = files.key === deckKey() && files[kind]; return !!(IOS && f && navigator.canShare?.({ files: [f] })); };
+$("#dl").addEventListener("click", (e) => { if (dlPReady || canShareFile("pptx")) e.preventDefault(); deliver(e, "pptx"); });
+$("#dlpdf").addEventListener("click", (e) => { if (dlPReady || canShareFile("pdf")) e.preventDefault(); deliver(e, "pdf"); });
 
 const ARTIFACT_URL = "https://claude.ai/artifact/TLysPdYEBixSTvUHJsnzG1";
 let auto = null;
