@@ -63,6 +63,9 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
 .sl .num{position:absolute;right:3cqw;bottom:2cqw;font-size:2.2cqw}
 .sl blockquote{margin:0;flex:1;border-radius:2cqw;padding:5cqw;display:flex;flex-direction:column;justify-content:center;font-size:4.2cqw}
 .sl blockquote small{display:block;margin-top:3cqw;font-size:2.8cqw}
+.manual{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.manual ol{margin:0 0 10px;padding-left:20px;font-size:15px}
+.manual textarea{min-height:90px;font-size:14px}
 .notes{margin-top:12px;font-size:15px;color:var(--muted)}
 .notes b{color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.stage .sl{transition:opacity .2s}}
@@ -86,6 +89,18 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
         <button class="ghost" id="dl" type="button">.pptx yuklab olish</button>
       </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="manual" id="manual" hidden>
+        <label class="h">Claude chati orqali (zaxira yo'l)</label>
+        <ol>
+          <li>"So'rovni nusxalash" ni bosing.</li>
+          <li>claude.ai da yangi chat oching va so'rovni yuboring.</li>
+          <li>Claude javobini to'liq nusxalab, pastga qo'ying.</li>
+        </ol>
+        <div class="row2" style="margin:0 0 10px"><button class="ghost" id="copy" type="button">So'rovni nusxalash</button></div>
+        <textarea id="prm" readonly aria-label="Claude uchun so'rov" hidden></textarea>
+        <textarea id="paste" placeholder="Claude javobini (JSON) shu yerga qo'ying"></textarea>
+        <div class="row2"><button class="ghost" id="apply" type="button">Slaydlarni ko'rsatish</button></div>
+      </div>
     </form>
     <section class="stagewrap">
       <div class="stagehead"><strong id="dtitle"></strong><span class="tag" id="tag">Namuna</span></div>
@@ -232,7 +247,7 @@ $("#form").addEventListener("submit", async (e) => {
   const topic = $("#topic").value.trim();
   if (topic.length < 3) return msg("Mavzuni biroz batafsilroq yozing.", true);
   const sample = await sampleP;
-  if (!sample) return msg("Claude bu ko'rinishda mavjud emas. Sahifani claude.ai ichida oching.", true);
+  if (!sample) { showManual(topic); return; }
   state.ctl = new AbortController();
   $("#go").disabled = true; $("#stop").disabled = false;
   const t0 = Date.now();
@@ -248,12 +263,38 @@ $("#form").addEventListener("submit", async (e) => {
     msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
   } catch (err) {
     if (err?.code === "cancelled") msg("To'xtatildi.");
+    else if (["not_granted", "sampling_disabled", "capability_disabled", "capability_removed"].includes(err?.code)) showManual(topic);
     else msg(ERR[err?.code] || (err?.message === "format" ? ERR.invalid_json : "Xato yuz berdi, qayta urinib ko'ring."), true);
   } finally {
     clearInterval(tick); $("#go").disabled = false; $("#stop").disabled = true;
   }
 });
 $("#stop").onclick = () => state.ctl?.abort();
+
+function showManual(topic) {
+  $("#manual").hidden = false;
+  $("#prm").value = prompt(topic, state.count);
+  msg("Claude'ga to'g'ridan-to'g'ri ulanib bo'lmadi. Pastdagi 3 qadam bilan davom eting.", true);
+  $("#manual").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#prm").value); msg("So'rov nusxalandi. Endi Claude chatiga qo'ying."); }
+  catch { $("#prm").hidden = false; $("#prm").select(); msg("Nusxalab bo'lmadi: so'rov ochildi, uni belgilab o'zingiz nusxalang."); }
+};
+function parseLoose(text) {
+  text = text.trim();
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) text = fence[1];
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("format");
+  return JSON.parse(text.slice(a, b + 1));
+}
+$("#apply").onclick = () => {
+  try {
+    state.deck = normalize(parseLoose($("#paste").value)); state.cur = 0; state.sample = false; render();
+    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
+  } catch { msg("Javobni o'qib bo'lmadi. Claude javobini to'liq, { dan } gacha nusxalang.", true); }
+};
 
 /* ---------- .pptx ---------- */
 function buildPptx(d, t) {
@@ -313,11 +354,14 @@ function buildPptx(d, t) {
 
 $("#dl").onclick = async () => {
   const downloads = await dlP;
-  if (!downloads) return msg("Bu ko'rinishda fayl saqlab bo'lmaydi. Sahifani brauzerda claude.ai ichida oching.", true);
   if (typeof PptxGenJS === "undefined") return msg("PowerPoint kutubxonasi yuklanmadi, sahifani yangilang.", true);
   try {
     const blob = await buildPptx(state.deck, THEMES[state.theme]).write({ outputType: "blob" });
     const name = (state.deck.title.replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 60) || "taqdimot") + ".pptx";
+    if (!downloads) {
+      const a = el("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
+      return msg("Yuklab olish boshlandi. Fayl chiqmasa, sahifani kompyuter brauzerida oching.");
+    }
     await downloads.save({ filename: name, data: blob });
     msg("Fayl saqlandi.");
   } catch (err) {
