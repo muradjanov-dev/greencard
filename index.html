@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mavzuni yozing: AI tayyor PowerPoint taqdimot yasab beradi. Bepul.">
+<style>html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}img{max-width:100%}</style>
+</head><body>
+<title>Slayd AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool
+   IDEA a presentation clicker's stage: the big slide on stage, the deck strip under it
+   PICTURE the current slide rendered large, live, with thumbnails of the deck
+   COLOUR white ground, black ink, emerald #00a86b leads, pale pink #ffd6e0 supports
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk
+   LAYOUT laptop: form column left (360px), stage right; phone: title, stage, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef5f1);--muted:light-dark(#5b6560,#9fb3a8);--line:light-dark(#e3e7e5,#1d3a2c);--panel:light-dark(#f4f7f5,#0a2118);--em:#00a86b;--pink:light-dark(#ffd6e0,#5a2a38);--err:light-dark(#c0262d,#ff8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 22px;max-width:62ch}
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.stagewrap{order:-1}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+label.h{display:block;font-weight:600;margin:0 0 8px}
+textarea{width:100%;min-height:110px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.seg button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.th{aspect-ratio:16/10;border-radius:8px;border:2px solid transparent;cursor:pointer;position:relative;padding:0}
+.th[aria-pressed=true]{border-color:var(--em);box-shadow:0 0 0 2px var(--bg) inset}
+.th i{position:absolute;left:14%;top:28%;width:8%;height:40%;border-radius:2px}
+.th b{position:absolute;left:28%;top:32%;width:50%;height:12%;border-radius:3px}
+.th u{position:absolute;left:28%;top:54%;width:34%;height:9%;border-radius:3px}
+.go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--em);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:progress}
+.row2{display:flex;gap:8px;margin-top:10px}
+.ghost{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ghost:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:12px;min-height:24px;color:var(--muted);font-size:15px}
+.msg.err{color:var(--err)}
+.stagehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.stagehead strong{font-size:18px}
+.tag{font-size:13px;background:var(--pink);color:var(--ink);padding:2px 9px;border-radius:999px}
+.stage{width:100%}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.strip button{padding:0;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+.strip button[aria-current=true]{border-color:var(--em)}
+.sl{aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative;container-type:inline-size;box-shadow:0 1px 4px rgba(0,0,0,.18);text-align:left}
+.sl .in{position:absolute;inset:0;padding:6cqw;display:flex;flex-direction:column}
+.sl h3{margin:0 0 3cqw;font-size:5.2cqw;line-height:1.12;border-left:.9cqw solid;padding-left:2.2cqw;font-weight:800}
+.sl .sub{font-size:3cqw;margin:-2cqw 0 2.5cqw}
+.sl ul{margin:0;padding-left:4cqw;font-size:3.3cqw;line-height:1.35}
+.sl li{margin-bottom:1.1cqw}
+.sl .big{flex:1;display:grid;place-items:center;font-size:14cqw;font-weight:800;line-height:1}
+.sl .center{text-align:center;font-size:3.2cqw}
+.sl .cols{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;flex:1}
+.sl .col{border-radius:1.6cqw;padding:2.5cqw;border-top:.8cqw solid}
+.sl .col strong{display:block;font-size:3.4cqw;margin-bottom:1.5cqw}
+.sl .col ul{font-size:2.8cqw}
+.sl .num{position:absolute;right:3cqw;bottom:2cqw;font-size:2.2cqw}
+.sl blockquote{margin:0;flex:1;border-radius:2cqw;padding:5cqw;display:flex;flex-direction:column;justify-content:center;font-size:4.2cqw}
+.sl blockquote small{display:block;margin-top:3cqw;font-size:2.8cqw}
+.manual{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.mode{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:16px}
+.mode b{white-space:nowrap}
+.mode a{color:var(--em);font-weight:700}
+.openchat{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;margin-bottom:10px}
+.manual ol{margin:0 0 10px;padding-left:20px;font-size:15px}
+.manual textarea{min-height:90px;font-size:14px}
+.notes{margin-top:12px;font-size:15px;color:var(--muted)}
+.notes b{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.stage .sl{transition:opacity .2s}}
+</style>
+
+<div class="band">
+  <h1>Mavzuni yozing, AI taqdimot yasaydi</h1>
+  <p class="lede">Bir daqiqada tayyor PowerPoint (.pptx). Bepul, ro'yxatdan o'tish va API kaliti shart emas. Telefon va kompyuterda ishlaydi.</p>
+  <div class="app">
+    <form id="form">
+      <div class="mode" id="mode" role="status"><b>Tekshirilmoqda…</b></div>
+      <label class="h" for="topic">Taqdimot mavzusi</label>
+      <textarea id="topic" maxlength="1500" placeholder="Masalan: Amir Temur davlati, 10-sinf uchun"></textarea>
+      <div class="chips" id="chips"></div>
+      <label class="h">Slaydlar soni</label>
+      <div class="seg" id="counts"></div>
+      <label class="h">Dizayn</label>
+      <div class="themes" id="themes"></div>
+      <button class="go" id="go" type="submit">Taqdimot yasash</button>
+      <div class="row2">
+        <button class="ghost" id="stop" type="button" disabled>To'xtatish</button>
+        <button class="ghost" id="dl" type="button">.pptx yuklab olish</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="manual" id="manual" hidden>
+        <label class="h">Claude chati orqali (zaxira yo'l)</label>
+        <ol>
+          <li>Pastdagi tugma so'rov yozilgan Claude chatini ochadi, uni yuboring.</li>
+          <li>Claude javobini to'liq nusxalab, shu yerga qo'ying.</li>
+        </ol>
+        <a class="openchat" id="openchat" href="https://claude.ai/new" target="_blank" rel="noopener">Claude chatida ochish ↗</a>
+        <div class="row2" style="margin:0 0 10px"><button class="ghost" id="copy" type="button">So'rovni nusxalash</button></div>
+        <textarea id="prm" readonly aria-label="Claude uchun so'rov" hidden></textarea>
+        <textarea id="paste" placeholder="Claude javobini (JSON) shu yerga qo'ying"></textarea>
+        <div class="row2"><button class="ghost" id="apply" type="button">Slaydlarni ko'rsatish</button></div>
+      </div>
+    </form>
+    <section class="stagewrap">
+      <div class="stagehead"><strong id="dtitle"></strong><span class="tag" id="tag">Namuna</span></div>
+      <div class="stage" id="stage"></div>
+      <p class="notes" id="notes"></p>
+      <div class="strip" id="strip"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const THEMES = {
+  ocean: { name: "Okean", bg: "0F172A", surface: "1E293B", text: "F8FAFC", muted: "94A3B8", accent: "38BDF8", accent2: "818CF8" },
+  light: { name: "Yorug'", bg: "FFFFFF", surface: "F1F5F9", text: "0F172A", muted: "475569", accent: "2563EB", accent2: "0EA5E9" },
+  forest: { name: "O'rmon", bg: "F7F5EF", surface: "E8E4D8", text: "1C2A1E", muted: "5B6B5D", accent: "2F7D4F", accent2: "C08A2E" },
+  sunset: { name: "Shafaq", bg: "1F1135", surface: "2E1A4F", text: "FFF7ED", muted: "C4B5FD", accent: "F97316", accent2: "EC4899" },
+  mono: { name: "Minimal", bg: "FAFAFA", surface: "EDEDED", text: "111111", muted: "555555", accent: "111111", accent2: "E11D48" },
+};
+const LAYOUTS = ["bullets", "two_columns", "big_number", "quote", "section"];
+const EXAMPLES = ["Amir Temur davlati, 10-sinf uchun", "Ekologiya va iqlim o'zgarishi", "Startap uchun biznes-reja", "Презентация о вреде курения", "The future of renewable energy"];
+const SAMPLE = {
+  title: "Sun'iy intellektning ta'limdagi o'rni", subtitle: "Imkoniyatlar, xavflar va kelajak",
+  slides: [
+    { layout: "section", title: "Kirish", subtitle: "Nima uchun bu mavzu muhim?", notes: "Auditoriyadan AI ishlatganlarni so'rang." },
+    { layout: "bullets", title: "Asosiy imkoniyatlar", subtitle: "O'quvchi va o'qituvchi uchun", bullets: ["Har bir o'quvchi sur'atiga mos ta'lim", "Uy vazifalarini tez tekshirish", "Kecha-kunduz ishlaydigan yordamchi", "Til to'siqlarini kamaytirish"], notes: "Har bir punktga bittadan misol keltiring." },
+    { layout: "two_columns", title: "Afzallik va xavflar", left_heading: "Afzalliklar", left_points: ["Tezkorlik", "Moslashuvchanlik", "Arzonlik"], right_heading: "Xavflar", right_points: ["Ko'chirmachilik", "Noto'g'ri ma'lumot", "Haddan tashqari bog'liqlik"], notes: "Muvozanatni ta'kidlang." },
+    { layout: "quote", title: "Iqtibos", highlight: "Ta'lim dunyoni o'zgartirish uchun eng kuchli quroldir.", subtitle: "Nelson Mandela", notes: "" },
+    { layout: "bullets", title: "Xulosa", bullets: ["AI o'qituvchining o'rnini emas, qo'lini kuchaytiradi", "Raqamli savodxonlik har kimga kerak", "Qoidalar va odob birinchi o'rinda"], notes: "Savollarga vaqt qoldiring." },
+  ],
+};
+const state = { count: 8, theme: "forest", deck: SAMPLE, cur: 0, sample: true, ctl: null };
+const sampleP = window.claude?.use ? window.claude.use("sample") : Promise.resolve(null);
+const dlP = window.claude?.use ? window.claude.use("downloads") : Promise.resolve(null);
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "style" ? Object.assign(e.style, v) : e.setAttribute(k, v);
+  for (const k of kids) if (k != null && k !== "") e.append(k);
+  return e;
+}
+const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v)).trim();
+const arr = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+
+function normalize(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.slides)) throw new Error("format");
+  const slides = d.slides.filter((s) => s && typeof s === "object").map((s) => ({
+    layout: LAYOUTS.includes(s.layout) ? s.layout : "bullets", title: str(s.title), subtitle: str(s.subtitle),
+    bullets: arr(s.bullets), left_heading: str(s.left_heading), left_points: arr(s.left_points),
+    right_heading: str(s.right_heading), right_points: arr(s.right_points), highlight: str(s.highlight), notes: str(s.notes),
+  }));
+  if (!slides.length) throw new Error("format");
+  return { title: str(d.title) || "Taqdimot", subtitle: str(d.subtitle), slides };
+}
+
+/* ---------- preview ---------- */
+function list(items, color) { return el("ul", { style: { color } }, ...items.map((i) => el("li", {}, i))); }
+function slideEl(s, t, idx, total) {
+  const c = (h) => "#" + h;
+  const box = el("div", { class: "sl", style: { background: c(t.bg), color: c(t.text) } });
+  const inner = el("div", { class: "in" });
+  const title = () => el("h3", { style: { borderColor: c(t.accent) } }, s.title);
+  if (s.layout === "cover") {
+    inner.style.justifyContent = "center"; inner.style.borderLeft = "2cqw solid " + c(t.accent);
+    inner.append(el("h3", { style: { fontSize: "7cqw", border: 0, padding: 0 } }, s.title), el("div", { class: "sub", style: { color: c(t.muted), margin: 0, fontSize: "3.4cqw" } }, s.subtitle));
+  } else if (s.layout === "section") {
+    box.style.background = `linear-gradient(90deg, ${c(t.accent)} 39%, ${c(t.bg)} 39%)`;
+    inner.style.flexDirection = "row"; inner.style.alignItems = "center"; inner.style.gap = "10cqw";
+    inner.append(el("div", { style: { fontSize: "13cqw", fontWeight: 800, color: c(t.bg), width: "27cqw" } }, String(idx).padStart(2, "0")),
+      el("div", {}, el("div", { style: { fontSize: "5.5cqw", fontWeight: 800 } }, s.title), el("div", { style: { fontSize: "3cqw", color: c(t.muted) } }, s.subtitle)));
+  } else if (s.layout === "big_number") {
+    inner.append(title(), el("div", { class: "big", style: { color: c(t.accent) } }, s.highlight || "—"), el("div", { class: "center", style: { color: c(t.muted) } }, s.subtitle));
+  } else if (s.layout === "quote") {
+    inner.append(el("blockquote", { style: { background: c(t.surface) } }, "“" + s.highlight + "”", el("small", { style: { color: c(t.muted) } }, s.subtitle ? "— " + s.subtitle : s.title)));
+  } else if (s.layout === "two_columns") {
+    const col = (h, pts, a) => el("div", { class: "col", style: { background: c(t.surface), borderColor: c(a) } }, el("strong", { style: { color: c(a) } }, h), list(pts, c(t.text)));
+    inner.append(title(), el("div", { class: "cols" }, col(s.left_heading, s.left_points, t.accent), col(s.right_heading, s.right_points, t.accent2)));
+  } else {
+    inner.append(title());
+    if (s.subtitle) inner.append(el("div", { class: "sub", style: { color: c(t.muted) } }, s.subtitle));
+    inner.append(list(s.bullets, c(t.text)));
+  }
+  box.append(inner);
+  if (idx) box.append(el("div", { class: "num", style: { color: c(t.muted) } }, `${idx} / ${total}`));
+  return box;
+}
+function allSlides(d) { return [{ layout: "cover", title: d.title, subtitle: d.subtitle, notes: "" }, ...d.slides]; }
+function render() {
+  const t = THEMES[state.theme], d = state.deck, all = allSlides(d), n = d.slides.length;
+  $("#dtitle").textContent = d.title;
+  $("#tag").hidden = !state.sample;
+  const cur = all[state.cur] || all[0];
+  $("#stage").replaceChildren(slideEl(cur, t, state.cur, n));
+  $("#notes").replaceChildren(...(cur.notes ? [el("b", {}, "Ma'ruzachi izohi: "), cur.notes] : []));
+  $("#strip").replaceChildren(...all.map((s, i) => {
+    const b = el("button", { type: "button", "aria-current": i === state.cur, "aria-label": `Slayd ${i + 1}` }, slideEl(s, t, i, n));
+    b.onclick = () => { state.cur = i; render(); };
+    return b;
+  }));
+}
+
+/* ---------- controls ---------- */
+EXAMPLES.forEach((x) => { const b = el("button", { type: "button", class: "chip" }, x); b.onclick = () => { $("#topic").value = x; $("#topic").focus(); }; $("#chips").append(b); });
+[5, 8, 10, 12, 15].forEach((n) => {
+  const b = el("button", { type: "button", "aria-pressed": n === state.count }, String(n));
+  b.onclick = () => { state.count = n; [...$("#counts").children].forEach((x) => x.setAttribute("aria-pressed", x === b)); };
+  $("#counts").append(b);
+});
+Object.entries(THEMES).forEach(([k, t]) => {
+  const b = el("button", { type: "button", class: "th", title: t.name, "aria-label": t.name, "aria-pressed": k === state.theme, style: { background: "#" + t.bg } },
+    el("i", { style: { background: "#" + t.accent } }), el("b", { style: { background: "#" + t.text } }), el("u", { style: { background: "#" + t.muted } }));
+  b.onclick = () => { state.theme = k; [...$("#themes").children].forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); };
+  $("#themes").append(b);
+});
+
+const msg = (text, err) => { $("#msg").textContent = text; $("#msg").className = err ? "msg err" : "msg"; };
+const ERR = {
+  not_granted: "Claude'dan foydalanishga ruxsat berilmadi.", rate_limited: "So'rovlar ko'p, birozdan keyin urinib ko'ring.",
+  refused: "Bu mavzu bo'yicha taqdimot tayyorlab bo'lmadi.", invalid_json: "Javob formati buzildi. Slaydlar sonini kamaytirib qayta urinib ko'ring.",
+  sampling_disabled: "Bu yerda Claude so'rovlari o'chirilgan.", session_expired: "Sessiya tugadi, sahifani yangilang.",
+};
+
+function prompt(topic, n) {
+  return `Siz professional taqdimot muallifisiz. Mavzu bo'yicha aniq, faktlarga boy, mantiqiy taqdimot tuzing.
+Qoidalar:
+- Til: mavzu qaysi tilda yozilgan bo'lsa, o'sha tilda (o'zbekcha lotin, ruscha yoki inglizcha), agar foydalanuvchi boshqa tilni aytmagan bo'lsa.
+- Muqova slides ichiga kirmaydi: u title va subtitle orqali beriladi.
+- slides ichida aynan ${n} ta slayd; oxirgisi xulosa.
+- Layoutlarni aralashtiring: asosan bullets, mos joyda two_columns, big_number, quote, section.
+- Punktlar qisqa (15 so'zgacha), 3-5 ta; sarlavhalar 8 so'zgacha.
+- Ishonchingiz komil bo'lmagan aniq raqamlarni o'ylab topmang.
+- notes: ma'ruzachi uchun 2-3 gap.
+Faqat shu tuzilmadagi JSON qaytaring:
+{"title":"","subtitle":"","slides":[{"layout":"bullets|two_columns|big_number|quote|section","title":"","subtitle":"","bullets":[],"left_heading":"","left_points":[],"right_heading":"","right_points":[],"highlight":"","notes":""}]}
+Ishlatilmagan maydonlar bo'sh qoldirilsin. big_number: highlight = katta raqam/fakt, subtitle = izoh. quote: highlight = iqtibos, subtitle = muallif.
+
+Mavzu: ${topic}`;
+}
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const topic = $("#topic").value.trim();
+  if (topic.length < 3) return msg("Mavzuni biroz batafsilroq yozing.", true);
+  const sample = await sampleP;
+  if (!sample && !STANDALONE) { showManual(topic); return; }
+  state.ctl = new AbortController();
+  $("#go").disabled = true; $("#stop").disabled = false;
+  const t0 = Date.now();
+  msg("O'ylanmoqda… odatda 30–90 soniya");
+  const tick = setInterval(() => msg(`O'ylanmoqda… ${Math.round((Date.now() - t0) / 1000)} s`), 1000);
+  try {
+    let raw;
+    if (sample) {
+      raw = await sample.json(prompt(topic, state.count), {
+        signal: state.ctl.signal, modelTier: "default",
+        onText: ({ text }) => { clearInterval(tick); msg(`Yozilmoqda… ${text.length} belgi`); },
+      });
+    } else {
+      const to = setTimeout(() => state.ctl.abort("timeout"), 120000);
+      try { raw = await keylessAI(prompt(topic, state.count), state.ctl.signal); }
+      catch (e) { if (state.ctl.signal.reason !== "timeout" && e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "keyless_failed" }; }
+      finally { clearTimeout(to); }
+    }
+    state.deck = normalize(raw); state.cur = 0; state.sample = false;
+    render();
+    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
+  } catch (err) {
+    if (err?.code === "cancelled") msg("To'xtatildi.");
+    else if (["not_granted", "sampling_disabled", "capability_disabled", "capability_removed", "keyless_failed"].includes(err?.code)) { showManual(topic); if (err.code === "keyless_failed") msg("Bepul AI xizmati hozir javob bermadi. Pastdagi 2 qadam bilan davom eting.", true); }
+    else msg(ERR[err?.code] || (err?.message === "format" ? ERR.invalid_json : "Xato yuz berdi, qayta urinib ko'ring."), true);
+  } finally {
+    clearInterval(tick); $("#go").disabled = false; $("#stop").disabled = true;
+  }
+});
+$("#stop").onclick = () => state.ctl?.abort();
+
+// Mustaqil saytda (claude.ai tashqarisida): kalitsiz bepul AI xizmati
+const STANDALONE = !/claude/.test(location.hostname);
+async function keylessAI(text, signal) {
+  const r = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST", headers: { "Content-Type": "application/json" }, signal,
+    body: JSON.stringify({ model: "openai", private: true, referrer: "slayd-ai", messages: [{ role: "user", content: text }] }),
+  });
+  if (!r.ok) throw new Error("http " + r.status);
+  const j = await r.json();
+  const content = j?.choices?.[0]?.message?.content;
+  if (typeof content !== "string") throw new Error("format");
+  return parseLoose(content);
+}
+
+function showManual(topic) {
+  $("#manual").hidden = false;
+  $("#prm").value = prompt(topic, state.count);
+  $("#openchat").href = "https://claude.ai/new?q=" + encodeURIComponent($("#prm").value);
+  msg("So'rov tayyor. Pastdagi 2 qadam bilan davom eting.");
+  $("#manual").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#prm").value); msg("So'rov nusxalandi. Endi Claude chatiga qo'ying."); }
+  catch { $("#prm").hidden = false; $("#prm").select(); msg("Nusxalab bo'lmadi: so'rov ochildi, uni belgilab o'zingiz nusxalang."); }
+};
+function parseLoose(text) {
+  text = text.trim();
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) text = fence[1];
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("format");
+  return JSON.parse(text.slice(a, b + 1));
+}
+$("#apply").onclick = () => {
+  try {
+    state.deck = normalize(parseLoose($("#paste").value)); state.cur = 0; state.sample = false; render();
+    msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
+  } catch { msg("Javobni o'qib bo'lmadi. Claude javobini to'liq, { dan } gacha nusxalang.", true); }
+};
+
+/* ---------- .pptx ---------- */
+function buildPptx(d, t) {
+  const p = new PptxGenJS(); p.layout = "LAYOUT_WIDE";
+  const F = "Calibri", n = d.slides.length;
+  const rect = (s, x, y, w, h, c, shape) => s.addShape(shape || p.ShapeType.rect, { x, y, w, h, fill: { color: c }, line: { color: c, width: 0 }, rectRadius: 0.15 });
+  const txt = (s, text, o) => s.addText(text, { fontFace: F, color: t.text, valign: "top", margin: 2, fit: "shrink", ...o });
+  const bullets = (s, items, x, y, w, h, size) => s.addText(items.map((b) => ({ text: b, options: { bullet: { code: "25CF" }, paraSpaceAfter: 8 } })), { x, y, w, h, fontFace: F, fontSize: size, color: t.text, valign: "top", fit: "shrink" });
+  const fitSize = (items, base) => { const len = items.join(" ").length + items.length * 30; return len > 420 ? base - 6 : len > 280 ? base - 3 : base; };
+  const titleBar = (s, title) => { rect(s, 0.7, 0.75, 0.12, 0.75, t.accent); txt(s, title, { x: 1.0, y: 0.6, w: 11.5, h: 1.0, fontSize: 32, bold: true, valign: "middle" }); };
+  const num = (s, i) => txt(s, `${i} / ${n}`, { x: 11.7, y: 6.9, w: 1.2, h: 0.4, fontSize: 11, color: t.muted, align: "right" });
+
+  let s = p.addSlide(); s.background = { color: t.bg };
+  rect(s, 0, 0, 0.35, 7.5, t.accent);
+  rect(s, 9.6, -1.5, 5.5, 5.5, t.surface, p.ShapeType.ellipse); rect(s, 11, 4.6, 3.2, 3.2, t.accent2, p.ShapeType.ellipse);
+  txt(s, d.title, { x: 1.0, y: 2.0, w: 9.2, h: 2.4, fontSize: 44, bold: true, valign: "bottom" });
+  rect(s, 1.05, 4.6, 1.6, 0.08, t.accent);
+  txt(s, d.subtitle, { x: 1.0, y: 4.85, w: 9, h: 1.4, fontSize: 20, color: t.muted });
+
+  d.slides.forEach((sl, k) => {
+    const i = k + 1; s = p.addSlide(); s.background = { color: t.bg };
+    if (sl.layout === "section") {
+      rect(s, 0, 0, 5.2, 7.5, t.accent);
+      txt(s, String(i).padStart(2, "0"), { x: 0.8, y: 2.6, w: 3.8, h: 2, fontSize: 96, bold: true, color: t.bg });
+      txt(s, sl.title, { x: 5.9, y: 2.2, w: 6.8, h: 1.8, fontSize: 40, bold: true, valign: "bottom" });
+      txt(s, sl.subtitle, { x: 5.9, y: 4.1, w: 6.8, h: 1.5, fontSize: 20, color: t.muted });
+    } else if (sl.layout === "big_number") {
+      titleBar(s, sl.title);
+      txt(s, sl.highlight || "—", { x: 0.8, y: 2.0, w: 11.7, h: 2.6, fontSize: 96, bold: true, color: t.accent, align: "center", valign: "middle" });
+      txt(s, sl.subtitle, { x: 1.5, y: 4.7, w: 10.3, h: 1.8, fontSize: 24, color: t.muted, align: "center" });
+    } else if (sl.layout === "quote") {
+      rect(s, 0.9, 1.2, 11.5, 5.0, t.surface, p.ShapeType.roundRect);
+      txt(s, "“", { x: 1.3, y: 0.7, w: 2, h: 2, fontSize: 140, bold: true, color: t.accent });
+      txt(s, sl.highlight, { x: 1.8, y: 2.0, w: 9.8, h: 2.9, fontSize: sl.highlight.length < 140 ? 32 : 24, valign: "middle" });
+      txt(s, sl.subtitle ? "— " + sl.subtitle : sl.title, { x: 1.8, y: 5.1, w: 9.8, h: 0.7, fontSize: 18, color: t.muted });
+    } else if (sl.layout === "two_columns") {
+      titleBar(s, sl.title);
+      const size = fitSize([...sl.left_points, ...sl.right_points], 20);
+      [[sl.left_heading, sl.left_points, t.accent], [sl.right_heading, sl.right_points, t.accent2]].forEach(([h, pts, c], j) => {
+        const x = 0.8 + j * 6.0;
+        rect(s, x, 1.9, 5.7, 4.9, t.surface, p.ShapeType.roundRect); rect(s, x, 1.9, 5.7, 0.1, c);
+        txt(s, h, { x: x + 0.35, y: 2.15, w: 5.0, h: 0.7, fontSize: 24, bold: true, color: c });
+        bullets(s, pts, x + 0.35, 2.95, 5.0, 3.7, size);
+      });
+    } else {
+      titleBar(s, sl.title);
+      const sub = !!sl.subtitle, top = sub ? 2.4 : 2.0;
+      if (sub) txt(s, sl.subtitle, { x: 1.0, y: 1.6, w: 11.5, h: 0.6, fontSize: 18, color: t.muted });
+      rect(s, 10.4, 2.2, 2.3, 2.3, t.surface, p.ShapeType.ellipse); rect(s, 11.4, 4.0, 1.3, 1.3, t.accent2, p.ShapeType.ellipse);
+      bullets(s, sl.bullets, 1.0, top, 9.1, 7.5 - top - 0.8, fitSize(sl.bullets, 24));
+    }
+    num(s, i);
+    if (sl.notes) s.addNotes(sl.notes);
+  });
+  return p;
+}
+
+$("#dl").onclick = async () => {
+  const downloads = await dlP;
+  if (typeof PptxGenJS === "undefined") return msg("PowerPoint kutubxonasi yuklanmadi, sahifani yangilang.", true);
+  try {
+    const blob = await buildPptx(state.deck, THEMES[state.theme]).write({ outputType: "blob" });
+    const name = (state.deck.title.replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 60) || "taqdimot") + ".pptx";
+    if (!downloads) {
+      const a = el("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
+      return msg("Yuklab olish boshlandi. Fayl chiqmasa, sahifani kompyuter brauzerida oching.");
+    }
+    await downloads.save({ filename: name, data: blob });
+    msg("Fayl saqlandi.");
+  } catch (err) {
+    if (err?.code === "declined") msg("Saqlash bekor qilindi.");
+    else if (err?.code === "host_unavailable") msg("Bu ilovada fayl saqlab bo'lmaydi. Kompyuter yoki brauzerda oching.", true);
+    else msg("Faylni saqlab bo'lmadi, qayta urinib ko'ring.", true);
+  }
+};
+
+const ARTIFACT_URL = "https://claude.ai/artifact/TLysPdYEBixSTvUHJsnzG1";
+let auto = null;
+sampleP.then((s) => {
+  auto = !!s;
+  const m = $("#mode");
+  if (auto) { m.replaceChildren(el("b", {}, "✓ Avtomatik rejim."), " Claude taqdimotni shu yerda yozadi."); return; }
+  if (STANDALONE) { m.replaceChildren(el("b", {}, "✓ Avtomatik rejim."), " Bepul AI xizmati yozadi; ishlamasa, chat orqali davom etasiz."); return; }
+  $("#go").textContent = "So'rov tayyorlash";
+  const kids = [el("b", {}, "Qo'lda rejim."), " Bu oynada Claude'ga ulanib bo'lmaydi: taqdimot Claude chati orqali yasaladi."];
+  if (window.top === window && !location.hostname.startsWith("claude.ai")) kids.push(" Avtomatik rejim uchun ", el("a", { href: ARTIFACT_URL, target: "_blank", rel: "noopener" }, "claude.ai'da oching"), " (kompyuter brauzerida).");
+  m.replaceChildren(...kids);
+});
+
+window.__slayd = { buildPptx, normalize, THEMES, state, render };
+render();
+}
+</script>
+
+</body></html>
