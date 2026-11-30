@@ -43,3 +43,20 @@ chiqarilgan bo'lsa, AI Studio'dagi joriy bepul Flash model nomini yozing.
 | `claude-haiku-5-5` (eng arzon) | ~$0.002–0.005 |
 
 Xarajatni nazorat qilish uchun `DAILY_LIMIT` dan foydalaning va console'da oylik limit qo'ying.
+
+## Sayt versiyasi
+
+Xuddi shu imkoniyatlar brauzerda: mavzu → slaydlar soni → dizayn → oldindan ko'rish va `.pptx` yuklab olish.
+
+```bash
+python -m slide_bot.web          # http://localhost:8080  (port: PORT o'zgaruvchisi)
+```
+
+- AI kaliti serverda qoladi, brauzerga chiqmaydi.
+- Har bir IP uchun kunlik limit (`DAILY_LIMIT`) va bir vaqtda ko'pi bilan
+  `WEB_CONCURRENCY_LIMIT` (standart 3) ta so'rov.
+
+**Internetga bepul joylash (masalan, Render.com):** GitHub repo'ni ulang → New Web Service →
+Build: `pip install -r slide_bot/requirements.txt`, Start: `python -m slide_bot.web` →
+Environment'ga `LLM_PROVIDER=gemini` va `GEMINI_API_KEY` ni qo'shing.
+Bepul tarifda server faol bo'lmasa uxlab qoladi, birinchi ochilish 30–60 soniya kechikishi mumkin.

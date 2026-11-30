@@ -61,3 +61,30 @@ def test_gemini_parse_fills_missing_fields():
     assert [s.layout for s in deck.slides] == ["bullets", "bullets"]
     assert deck.slides[1].notes == "" and deck.slides[0].left_points == []
     build_pptx(deck, "light")
+
+
+def test_web_generate(monkeypatch):
+    import asyncio
+    import base64
+
+    from aiohttp.test_utils import TestClient, TestServer
+
+    import slide_bot.web as W
+
+    async def fake(topic, n):
+        return SAMPLE
+
+    monkeypatch.setattr(W, "generate_deck", fake)
+
+    async def run():
+        async with TestClient(TestServer(W.make_app())) as c:
+            bad = await c.post("/api/generate", json={"topic": "x", "count": 8, "theme": "ocean"})
+            assert bad.status == 400
+            r = await c.post("/api/generate", json={"topic": "AI ta'limda", "count": 8, "theme": "light"})
+            assert r.status == 200
+            data = await r.json()
+            assert data["deck"]["title"] == SAMPLE.title
+            assert base64.b64decode(data["pptx"])[:2] == b"PK"
+            assert (await c.get("/")).status == 200
+
+    asyncio.run(run())
