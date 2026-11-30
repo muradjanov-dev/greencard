@@ -1,7 +1,6 @@
 """Claude orqali taqdimot mazmunini (strukturalangan JSON) yaratish."""
 from typing import List, Literal
 
-import anthropic
 from pydantic import BaseModel, Field
 
 from .config import config
@@ -45,7 +44,7 @@ Qoidalar:
 - Ishonchingiz komil bo'lmagan aniq raqamlarni o'ylab topmang.
 - Ishlatilmagan maydonlarni bo'sh satr yoki bo'sh ro'yxat bilan to'ldiring."""
 
-_client = anthropic.AsyncAnthropic()
+_client = None
 
 # Server tomonidagi fallback faqat shu modellarda mavjud
 _FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-fable-5-2")
@@ -55,7 +54,23 @@ class GenerationError(Exception):
     pass
 
 
+def user_prompt(topic: str, n_slides: int) -> str:
+    return f"Mavzu: {topic}\n\nSlaydlar soni (muqovadan tashqari): {n_slides}"
+
+
 async def generate_deck(topic: str, n_slides: int) -> Deck:
+    if config.provider == "gemini":
+        from .gemini import generate_deck_gemini
+        return await generate_deck_gemini(topic, n_slides)
+    return await _generate_deck_claude(topic, n_slides)
+
+
+async def _generate_deck_claude(topic: str, n_slides: int) -> Deck:
+    import anthropic
+
+    global _client
+    if _client is None:
+        _client = anthropic.AsyncAnthropic()
     kwargs = {}
     if config.model in _FALLBACK_MODELS:
         kwargs = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
@@ -67,7 +82,7 @@ async def generate_deck(topic: str, n_slides: int) -> Deck:
             output_config={"effort": config.effort},
             messages=[{
                 "role": "user",
-                "content": f"Mavzu: {topic}\n\nSlaydlar soni (muqovadan tashqari): {n_slides}",
+                "content": user_prompt(topic, n_slides),
             }],
             output_format=Deck,
             **kwargs,

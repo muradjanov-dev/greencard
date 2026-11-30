@@ -50,3 +50,14 @@ def test_schema_is_strict_compatible():
     schema = Deck.model_json_schema()
     slide = schema["$defs"]["Slide"]
     assert set(slide["required"]) == set(slide["properties"])
+
+
+def test_gemini_parse_fills_missing_fields():
+    from slide_bot.gemini import parse_deck
+    text = '```json\n{"title": "T", "subtitle": "S", "slides": [' \
+           '{"layout": "bullets", "title": "A", "bullets": ["x", "y"]},' \
+           '{"layout": "weird", "title": "B", "notes": null}]}\n```'
+    deck = parse_deck(text)
+    assert [s.layout for s in deck.slides] == ["bullets", "bullets"]
+    assert deck.slides[1].notes == "" and deck.slides[0].left_points == []
+    build_pptx(deck, "light")

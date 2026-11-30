@@ -158,5 +158,5 @@ async def main():
         raise SystemExit("SLIDE_BOT_TOKEN o'rnatilmagan (.env faylini to'ldiring)")
     from aiogram.client.default import DefaultBotProperties
     bot = Bot(config.bot_token, default=DefaultBotProperties(parse_mode="HTML"))
-    log.info("Model: %s", config.model)
+    log.info("Provider: %s, model: %s", config.provider, config.gemini_model if config.provider == "gemini" else config.model)
     await dp.start_polling(bot)

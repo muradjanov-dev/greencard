@@ -1,4 +1,5 @@
 aiogram>=3.13,<4
-anthropic>=2.14
 python-pptx>=1.0
 pydantic>=2.7
+# faqat LLM_PROVIDER=claude bo'lsa kerak:
+anthropic>=2.14
