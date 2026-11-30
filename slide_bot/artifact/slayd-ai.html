@@ -76,8 +76,8 @@ textarea:focus,button:focus-visible{outline:2px solid var(--em);outline-offset:2
 </style>
 
 <div class="band">
-  <h1>Mavzuni yozing, Claude taqdimot yasaydi</h1>
-  <p class="lede">Bir daqiqada tayyor PowerPoint (.pptx). API kaliti shart emas: Claude so'rovi sizning claude.ai akkauntingiz orqali ishlaydi.</p>
+  <h1>Mavzuni yozing, AI taqdimot yasaydi</h1>
+  <p class="lede">Bir daqiqada tayyor PowerPoint (.pptx). Bepul, ro'yxatdan o'tish va API kaliti shart emas. Telefon va kompyuterda ishlaydi.</p>
   <div class="app">
     <form id="form">
       <div class="mode" id="mode" role="status"><b>Tekshirilmoqda…</b></div>
@@ -252,29 +252,51 @@ $("#form").addEventListener("submit", async (e) => {
   const topic = $("#topic").value.trim();
   if (topic.length < 3) return msg("Mavzuni biroz batafsilroq yozing.", true);
   const sample = await sampleP;
-  if (!sample) { showManual(topic); return; }
+  if (!sample && !STANDALONE) { showManual(topic); return; }
   state.ctl = new AbortController();
   $("#go").disabled = true; $("#stop").disabled = false;
   const t0 = Date.now();
   msg("O'ylanmoqda… odatda 30–90 soniya");
   const tick = setInterval(() => msg(`O'ylanmoqda… ${Math.round((Date.now() - t0) / 1000)} s`), 1000);
   try {
-    const raw = await sample.json(prompt(topic, state.count), {
-      signal: state.ctl.signal, modelTier: "default",
-      onText: ({ text }) => { clearInterval(tick); msg(`Yozilmoqda… ${text.length} belgi`); },
-    });
+    let raw;
+    if (sample) {
+      raw = await sample.json(prompt(topic, state.count), {
+        signal: state.ctl.signal, modelTier: "default",
+        onText: ({ text }) => { clearInterval(tick); msg(`Yozilmoqda… ${text.length} belgi`); },
+      });
+    } else {
+      const to = setTimeout(() => state.ctl.abort("timeout"), 120000);
+      try { raw = await keylessAI(prompt(topic, state.count), state.ctl.signal); }
+      catch (e) { if (state.ctl.signal.reason !== "timeout" && e?.name === "AbortError") throw { code: "cancelled" }; throw { code: "keyless_failed" }; }
+      finally { clearTimeout(to); }
+    }
     state.deck = normalize(raw); state.cur = 0; state.sample = false;
     render();
     msg(`Tayyor: ${state.deck.slides.length + 1} slayd. Endi .pptx ni yuklab oling.`);
   } catch (err) {
     if (err?.code === "cancelled") msg("To'xtatildi.");
-    else if (["not_granted", "sampling_disabled", "capability_disabled", "capability_removed"].includes(err?.code)) showManual(topic);
+    else if (["not_granted", "sampling_disabled", "capability_disabled", "capability_removed", "keyless_failed"].includes(err?.code)) { showManual(topic); if (err.code === "keyless_failed") msg("Bepul AI xizmati hozir javob bermadi. Pastdagi 2 qadam bilan davom eting.", true); }
     else msg(ERR[err?.code] || (err?.message === "format" ? ERR.invalid_json : "Xato yuz berdi, qayta urinib ko'ring."), true);
   } finally {
     clearInterval(tick); $("#go").disabled = false; $("#stop").disabled = true;
   }
 });
 $("#stop").onclick = () => state.ctl?.abort();
+
+// Mustaqil saytda (claude.ai tashqarisida): kalitsiz bepul AI xizmati
+const STANDALONE = !/claude/.test(location.hostname);
+async function keylessAI(text, signal) {
+  const r = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST", headers: { "Content-Type": "application/json" }, signal,
+    body: JSON.stringify({ model: "openai", private: true, referrer: "slayd-ai", messages: [{ role: "user", content: text }] }),
+  });
+  if (!r.ok) throw new Error("http " + r.status);
+  const j = await r.json();
+  const content = j?.choices?.[0]?.message?.content;
+  if (typeof content !== "string") throw new Error("format");
+  return parseLoose(content);
+}
 
 function showManual(topic) {
   $("#manual").hidden = false;
@@ -383,6 +405,7 @@ sampleP.then((s) => {
   auto = !!s;
   const m = $("#mode");
   if (auto) { m.replaceChildren(el("b", {}, "✓ Avtomatik rejim."), " Claude taqdimotni shu yerda yozadi."); return; }
+  if (STANDALONE) { m.replaceChildren(el("b", {}, "✓ Avtomatik rejim."), " Bepul AI xizmati yozadi; ishlamasa, chat orqali davom etasiz."); return; }
   $("#go").textContent = "So'rov tayyorlash";
   const kids = [el("b", {}, "Qo'lda rejim."), " Bu oynada Claude'ga ulanib bo'lmaydi: taqdimot Claude chati orqali yasaladi."];
   if (window.top === window && !location.hostname.startsWith("claude.ai")) kids.push(" Avtomatik rejim uchun ", el("a", { href: ARTIFACT_URL, target: "_blank", rel: "noopener" }, "claude.ai'da oching"), " (kompyuter brauzerida).");
