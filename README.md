@@ -147,3 +147,11 @@ Alohida, oddiy bot: foydalanuvchini ismi va kun vaqtiga qarab salomlaydi, tugmal
 # @BotFather dan yangi bot oching, tokenni .env ga yozing: SALOM_BOT_TOKEN=...
 python -m salom_bot
 ```
+
+**🎵 Sokin musiqa (web app).** `webapp/index.html` — fonda klassik musiqa chaladigan sahifa.
+GitHub Pages'ga qo'ying (Settings → Pages → branch, `/ (root)`), so'ng botni manzil bilan ishga tushiring:
+
+```bash
+WEBAPP_URL=https://<login>.github.io/greencard/webapp/ SALOM_BOT_TOKEN=... python -m salom_bot
+```
+Shunda bot klaviaturasida **🎵 Sokin musiqa** tugmasi va chat menyusida **🎵 Musiqa** tugmasi paydo bo'ladi.

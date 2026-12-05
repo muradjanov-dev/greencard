@@ -9,6 +9,7 @@ from aiogram.types import (
     InlineKeyboardMarkup,
     KeyboardButton,
     ReplyKeyboardMarkup,
+    WebAppInfo,
 )
 
 TASHKENT = timezone(timedelta(hours=5))
@@ -18,6 +19,7 @@ BTN_MOOD = "😊 Kayfiyat"
 BTN_TIME = "🕒 Vaqt"
 BTN_WISH = "🌟 Tilak"
 BTN_ABOUT = "ℹ️ Bot haqida"
+BTN_MUSIC = "🎵 Sokin musiqa"
 
 WISHES = [
     "Bugungi kuningiz omadli o'tsin! 🍀",
@@ -74,12 +76,15 @@ ABOUT_TEXT = (
 )
 
 
-def main_keyboard() -> ReplyKeyboardMarkup:
+def main_keyboard(webapp_url: str | None = None) -> ReplyKeyboardMarkup:
+    last = [KeyboardButton(text=BTN_ABOUT)]
+    if webapp_url:
+        last.insert(0, KeyboardButton(text=BTN_MUSIC, web_app=WebAppInfo(url=webapp_url)))
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=BTN_HELLO), KeyboardButton(text=BTN_MOOD)],
             [KeyboardButton(text=BTN_TIME), KeyboardButton(text=BTN_WISH)],
-            [KeyboardButton(text=BTN_ABOUT)],
+            last,
         ],
         resize_keyboard=True,
         input_field_placeholder="Tugmani tanlang…",

@@ -17,12 +17,14 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
-from aiogram.types import BotCommand, CallbackQuery, Message
+from aiogram.types import BotCommand, CallbackQuery, MenuButtonWebApp, Message, WebAppInfo
 
 from . import texts
 
 router = Router()
 DEFAULT_NAME = "do'stim"
+# Web app manzili (https://...). Bo'sh bo'lsa, musiqa tugmasi chiqmaydi.
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "").strip() or None
 
 
 def _name(message: Message | CallbackQuery) -> str | None:
@@ -35,14 +37,14 @@ def _name(message: Message | CallbackQuery) -> str | None:
 async def on_start(message: Message) -> None:
     await message.answer(
         texts.greeting(_name(message), texts.now_tashkent().hour),
-        reply_markup=texts.main_keyboard(),
+        reply_markup=texts.main_keyboard(WEBAPP_URL),
     )
 
 
 @router.message(Command("help"))
 @router.message(F.text == texts.BTN_ABOUT)
 async def on_about(message: Message) -> None:
-    await message.answer(texts.ABOUT_TEXT, reply_markup=texts.main_keyboard())
+    await message.answer(texts.ABOUT_TEXT, reply_markup=texts.main_keyboard(WEBAPP_URL))
 
 
 @router.message(F.text == texts.BTN_MOOD)
@@ -82,7 +84,7 @@ async def on_wish_again(call: CallbackQuery) -> None:
 async def on_other(message: Message) -> None:
     await message.answer(
         f"Salom, {_name(message) or DEFAULT_NAME}! 👋 Pastdagi tugmalardan foydalaning.",
-        reply_markup=texts.main_keyboard(),
+        reply_markup=texts.main_keyboard(WEBAPP_URL),
     )
 
 
@@ -134,4 +136,8 @@ async def main() -> None:
         BotCommand(command="start", description="Boshlash / salomlashish"),
         BotCommand(command="help", description="Yordam"),
     ])
+    if WEBAPP_URL:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="🎵 Musiqa", web_app=WebAppInfo(url=WEBAPP_URL))
+        )
     await dp.start_polling(bot)

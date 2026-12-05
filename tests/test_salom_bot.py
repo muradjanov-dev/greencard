@@ -25,3 +25,11 @@ def test_keyboards():
 
 def test_time_text():
     assert "09:05" in texts.time_text(datetime(2026, 12, 5, 9, 5, tzinfo=texts.TASHKENT))
+
+
+def test_music_button_only_with_url():
+    plain = [b.text for row in texts.main_keyboard().keyboard for b in row]
+    assert texts.BTN_MUSIC not in plain
+    kb = texts.main_keyboard("https://example.com/app/")
+    btn = [b for row in kb.keyboard for b in row if b.text == texts.BTN_MUSIC][0]
+    assert btn.web_app.url == "https://example.com/app/"
