@@ -134,3 +134,16 @@ filler/
   selectors.json   maydon lokatorlari (sozlanadi)
 tests/
 ```
+
+## Salomlashuvchi bot (`salom_bot/`)
+
+Alohida, oddiy bot: foydalanuvchini ismi va kun vaqtiga qarab salomlaydi, tugmalar bilan ishlaydi.
+
+- Pastki tugmalar: **👋 Salom**, **😊 Kayfiyat**, **🕒 Vaqt**, **🌟 Tilak**, **ℹ️ Bot haqida**
+- Kayfiyat — inline tugmalar (🤩 Zo'r / 🙂 Yaxshi / 😴 Charchadim / 😔 Yomon), har biriga javob
+- Tilak — tasodifiy tilak + **🔄 Yana bitta tilak** tugmasi
+
+```bash
+# @BotFather dan yangi bot oching, tokenni .env ga yozing: SALOM_BOT_TOKEN=...
+python -m salom_bot
+```
