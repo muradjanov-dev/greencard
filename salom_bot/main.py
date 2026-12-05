@@ -8,10 +8,13 @@ from __future__ import annotations
 import html
 import logging
 import os
+import ssl
 from pathlib import Path
 
+from aiohttp import ClientSession
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.types import BotCommand, CallbackQuery, Message
@@ -96,9 +99,35 @@ def _token() -> str:
     return token
 
 
+class EnvProxySession(AiohttpSession):
+    """HTTPS_PROXY va SSL_CERT_FILE muhit o'zgaruvchilarini hisobga oladigan sessiya."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        cafile = os.environ.get("SSL_CERT_FILE")
+        if cafile:
+            self._connector_init["ssl"] = ssl.create_default_context(cafile=cafile)
+
+    async def create_session(self) -> ClientSession:
+        if self._should_reset_connector:
+            await self.close()
+        if self._session is None or self._session.closed:
+            self._session = ClientSession(
+                connector=self._connector_type(**self._connector_init), trust_env=True
+            )
+            self._should_reset_connector = False
+        return self._session
+
+
+def _session() -> AiohttpSession:
+    if os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"):
+        return EnvProxySession()
+    return AiohttpSession()
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    bot = Bot(_token(), default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    bot = Bot(_token(), session=_session(), default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
     dp.include_router(router)
     await bot.set_my_commands([
