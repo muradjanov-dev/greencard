@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sokin klassika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed occasion: a quiet evening recital, few hues, fine detail, air
+   IDEA a gramophone record on a piano lid: the record turns, the keys answer the notes
+   PICTURE a large vinyl record with a velvet label and tonearm; a full-width keyboard lights each note
+   COLOUR pure white ground (night: warm black), ink, velvet burgundy accent, hairline greys
+   TYPE Cormorant Garamond for titles and work names + Manrope for text and controls
+   LAYOUT laptop: record left, title/controls/programme right, keyboard band beneath; phone: title, record, controls, programme, keyboard */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#1a1718,#efe9e6);--mute:light-dark(#6d6668,#a49c9e);--acc:light-dark(#7a1f2b,#cf6577);--line:light-dark(#ebe6e4,#2b2728);--soft:light-dark(#f7f4f3,#1a1718);--ivory:light-dark(#ffffff,#e4ddd8);--ebony:#1b1718}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+h1{font:600 clamp(36px,5vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 28px;max-width:34em}
+.fig{position:relative;aspect-ratio:1/1;width:100%;max-width:520px;justify-self:center}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+#disc{transform-origin:250px 250px;animation:spin 6s linear infinite;animation-play-state:paused}
+.playing #disc{animation-play-state:running}
+#arm{transform-origin:448px 58px;transform:rotate(-14deg);transition:transform 1.2s ease}
+.playing #arm{transform:rotate(6deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#disc{animation:none}#arm{transition:none}}
+.now{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-bottom:20px}
+.now .who{color:var(--mute);font-size:14px}
+.now .what{font:500 clamp(24px,3vw,30px)/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 14px}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;min-width:44px;cursor:pointer;display:inline-grid;place-items:center}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button svg{width:18px;height:18px;fill:currentColor}
+#play{width:64px;height:64px;background:var(--acc);border-color:var(--acc);color:#fff}
+#play svg{width:22px;height:22px}
+.vol{display:flex;align-items:center;gap:10px;margin-left:auto;color:var(--mute);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:44px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--acc);margin-top:-6.5px;border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:0}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 8px;border-radius:10px;cursor:pointer}
+ol li:hover{background:var(--soft)}
+ol li.on{background:var(--soft)}
+ol li.on .n{color:var(--acc)}
+.n{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.t{font:500 19px/1.25 "Cormorant Garamond",Georgia,serif}
+.t small{display:block;font:14px/1.4 Manrope,system-ui,sans-serif;color:var(--mute)}
+.y{color:var(--mute);font-size:13px;white-space:nowrap}
+.add{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border:1px dashed var(--line);border-radius:999px;color:var(--mute);font-size:14px;cursor:pointer}
+.add:hover{color:var(--ink);border-color:var(--mute)}
+.add input{position:absolute;opacity:0;width:1px;height:1px}
+.keys-band{background:var(--soft);border-top:1px solid var(--line)}
+.kb{position:relative;height:clamp(90px,12vw,150px);display:flex;user-select:none}
+.kb .w{flex:1;background:var(--ivory);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;margin-right:-1px;transition:background .25s}
+.kb .b{position:absolute;top:0;height:62%;background:var(--ebony);border-radius:0 0 4px 4px;transition:background .25s;z-index:1}
+.kb .on{background:var(--acc)!important;transition:none}
+.note{color:var(--mute);font-size:13px;margin:16px 0 0}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.fig{max-width:340px;order:0}.side{order:1}.lead{margin-bottom:16px}.vol{margin-left:0;width:100%}.vol input{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<section class="band"><div class="wrap top" id="stage">
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 500 500">
+      <defs>
+        <radialGradient id="sheen" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="armg" x1="0" x2="1"><stop offset="0" stop-color="#cfc9c6"/><stop offset="1" stop-color="#8d8684"/></linearGradient>
+      </defs>
+      <ellipse cx="258" cy="262" rx="226" ry="226" fill="#000" opacity=".08"/>
+      <g id="disc">
+        <circle cx="250" cy="250" r="226" fill="#161314"/>
+        <g id="grooves" fill="none" stroke="#2c2627" stroke-width=".8"></g>
+        <circle cx="250" cy="250" r="84" fill="var(--acc)"/>
+        <circle cx="250" cy="250" r="76" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/>
+        <text x="250" y="232" text-anchor="middle" fill="#fff" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-style="italic">Sokin</text>
+        <text id="lbl" x="250" y="284" text-anchor="middle" fill="#fff" fill-opacity=".85" font-family="Manrope, sans-serif" font-size="12">Satie</text>
+        <circle cx="250" cy="250" r="6" fill="var(--bg)"/>
+      </g>
+      <circle cx="250" cy="250" r="226" fill="url(#sheen)"/>
+      <g id="arm">
+        <circle cx="448" cy="58" r="22" fill="url(#armg)"/>
+        <circle cx="448" cy="58" r="8" fill="#5f5856"/>
+        <path d="M448 58 L420 300 L396 342" fill="none" stroke="url(#armg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="380" y="336" width="30" height="20" rx="4" transform="rotate(32 395 346)" fill="#8d8684"/>
+      </g>
+    </svg>
+  </div>
+  <div class="side">
+    <h1>Sokin klassika</h1>
+    <p class="lead">Fonda tinch fortepiano: Satie, Bax, Pachelbel va Betxovenning asl asarlari. Bir marta bosing, qolgani o'zi chalinadi.</p>
+    <div class="now">
+      <div class="who" id="who">Erik Satie</div>
+      <div class="what" id="what">Gimnopediya №1</div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+    <div class="ctl">
+      <button id="prev" aria-label="Oldingi"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="play" aria-label="Chalish"><svg viewBox="0 0 24 24" id="pi"><path d="M7 4v16l13-8z"/></svg></button>
+      <button id="next" aria-label="Keyingi"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <label class="vol" for="vol">Ovoz <input id="vol" type="range" min="0" max="100" value="70"></label>
+    </div>
+    <ol id="list"></ol>
+    <label class="add">＋ O'z musiqangizni qo'shish (MP3)<input id="file" type="file" accept="audio/*" multiple></label>
+  </div>
+</div></section>
+<section class="band keys-band"><div class="wrap">
+  <div class="kb" id="kb" aria-hidden="true"></div>
+  <p class="note">Asarlar jamoat mulki. Ular notalari bo'yicha brauzeringizning o'zida fortepiano tovushida chalinadi, shuning uchun internet sarflanmaydi. Qo'shilgan fayllar faqat sizning qurilmangizda qoladi.</p>
+</div></section>
+</main>
+<script>
+{
+const N=s=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)};
+
+function satie(){const q=60/68,ev=[];const mel=[[0,1,'F#5',1],[0,2,'A5',1],[1,0,'G5',1],[1,1,'F#5',1],[1,2,'C#5',1],[2,0,'B4',1],[2,1,'C#5',1],[2,2,'D5',1],[3,0,'A4',3],[4,0,'F#4',7]];
+  const bars=22;for(let b=0;b<bars;b++){const t=b*3*q,g=b%2==0;ev.push({t,d:3*q,m:g?43:38,v:.42});(g?[59,62,66]:[57,61,66]).forEach(m=>ev.push({t:t+q,d:2*q,m,v:.24}))}
+  [4,12].forEach(s=>mel.forEach(([b,k,n,l])=>ev.push({t:((s+b)*3+k)*q,d:l*q,m:N(n),v:.46})));
+  const e=bars*3*q;ev.push({t:e,d:5,m:43,v:.4});[59,62,66,71].forEach(m=>ev.push({t:e+.05,d:5,m,v:.24}));return ev}
+
+function bach(){const s=60/66/4,ev=[];const bars=['C4 E4 G4 C5 E5','C4 D4 A4 D5 F5','B3 D4 G4 D5 F5','C4 E4 G4 C5 E5','C4 E4 A4 E5 A5','C4 D4 F#4 A4 D5','B3 D4 G4 D5 G5','B3 C4 E4 G4 C5','A3 C4 E4 G4 C5','D3 A3 D4 F#4 C5','G3 B3 D4 G4 B4','G3 Bb3 E4 G4 C#5','F3 A3 D4 A4 D5','F3 Ab3 D4 F4 B4','E3 G3 C4 G4 C5','E3 F3 A3 C4 F4','D3 F3 A3 C4 F4','G2 D3 G3 B3 F4','C3 E3 G3 C4 E4'];
+  bars.forEach((c,b)=>{const n=c.split(' ').map(N);for(let h=0;h<2;h++){[0,1,2,3,4,2,3,4].forEach((i,j)=>{const t=(b*16+h*8+j)*s;ev.push({t,d:i==0?8*s:i==1?7*s:s*1.6,m:n[i],v:i==0?.5:i==1?.4:.34+(j%3)*.02})})}});
+  const e=bars.length*16*s;['C2','C3','G3','C4','E4','G4','C5'].forEach((x,i)=>ev.push({t:e+i*.06,d:5,m:N(x),v:.34}));return ev}
+
+function canon(){const q=60/56,ev=[];const bass=[50,45,47,42,43,38,43,45];const ch=[[62,66,69],[61,64,69],[62,66,71],[61,66,69],[62,67,71],[62,66,69],[62,67,71],[61,64,69]];
+  const A=['F#5','E5','D5','C#5','B4','A4','B4','C#5'].map(N),B=['D5','C#5','B4','A4','G4','F#4','G4','E4'].map(N);
+  const C=[];ch.forEach(c=>{C.push(c[1]+12,c[2]+12)});const seq=[A,B,C,A.map(x=>x+12),B.map(x=>x+12),C];
+  const cyc=8;for(let c=0;c<cyc;c++)for(let k=0;k<8;k++){const t=(c*8+k)*q;ev.push({t,d:q,m:bass[k],v:.44});ev.push({t,d:q*.95,m:ch[k][1],v:.18},{t,d:q*.95,m:ch[k][2],v:.16})}
+  [[1,.4],[2,.3],[3,.24]].forEach(([st,v])=>{for(let c=st;c<cyc;c++){const L=seq[c-st];if(!L)continue;const step=L.length==16?q/2:q;L.forEach((m,i)=>ev.push({t:c*8*q+i*step,d:step*1.3,m,v:v-(L.length==16?.06:0)}))}});
+  const e=cyc*8*q;[38,50,57,62,66,69,74].forEach((m,i)=>ev.push({t:e+i*.05,d:5,m,v:.32}));return ev}
+
+function elise(){const s=.2,ev=[];const R=[[76],[75],[76],[71],[74],[72]],L1=[[69,45],[52],[57],[60],[64],[69]],L2=[[71,40],[52],[56],[64],[68],[71]],L3=[[72,45],[52],[57],[64],[76],[75]],L4=[[71,40],[52],[56],[64],[72],[71]];
+  const a=[[[76],[75]],R,L1,L2,L3,R,L1,L4];const steps=[];a.forEach(x=>steps.push(...x));steps.push([69,45],[52],[57],[],[76],[75]);a.slice(1).forEach(x=>steps.push(...x));steps.push([69,45,57,64]);
+  steps.forEach((n,i)=>n.forEach(m=>ev.push({t:i*s,d:i==steps.length-1?4:s*2.6,m,v:m<60?.26:.4})));return ev}
+
+const tracks=[
+  {who:'Erik Satie',what:'Gimnopediya №1',y:'1888',lbl:'Satie',make:satie},
+  {who:'Iogann Sebastyan Bax',what:'Do major prelyudiyasi, BWV 846',y:'1722',lbl:'Bach',make:bach},
+  {who:'Iogann Pachelbel',what:'Re majordagi kanon',y:'taxm. 1700',lbl:'Pachelbel',make:canon},
+  {who:'Lyudvig van Betxoven',what:'Elizaga',y:'1810',lbl:'Beethoven',make:elise}
+];
+tracks.forEach(t=>{t.ev=t.make().sort((a,b)=>a.t-b.t);t.len=Math.max(...t.ev.map(e=>e.t+e.d))+1.5});
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),list=$('list'),kb=$('kb');
+const fmt=x=>{x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let lo=36,hi=88;const keyEl={};
+function buildKeys(){lo=kb.clientWidth<600?48:36;hi=kb.clientWidth<600?84:88;const black=m=>[1,3,6,8,10].includes(m%12);const whites=[];for(let m=lo;m<=hi;m++)if(!black(m))whites.push(m);
+  const bw=100/whites.length*.6;let h='';whites.forEach(m=>h+=`<div class="w" data-m="${m}"></div>`);
+  for(let m=lo;m<=hi;m++)if(black(m)){const i=whites.indexOf(m-1)+1;h+=`<div class="b" data-m="${m}" style="left:${i*100/whites.length-bw/2}%;width:${bw}%"></div>`}
+  kb.innerHTML=h;for(const k in keyEl)delete keyEl[k];kb.querySelectorAll('[data-m]').forEach(e=>keyEl[e.dataset.m]=e)}
+buildKeys();let lastW=kb.clientWidth;const kro=new ResizeObserver(()=>{if((kb.clientWidth<600)!=(lastW<600))buildKeys();lastW=kb.clientWidth});kro.observe(kb);
+
+function renderList(){list.innerHTML=tracks.map((t,i)=>`<li data-i="${i}" class="${i==cur?'on':''}" tabindex="0"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="t">${esc(t.what)}<small>${esc(t.who)}</small></span><span class="y">${esc(t.y||fmt(t.len||0))}</span></li>`).join('')}
+
+let ctx=null,master,bus=null,dry,wet,cur=0,playing=false,startAt=0,idx=0,timer=null,vis=[],audio=null;const lit={};
+function setupAudio(){ctx=new (window.AudioContext||window.webkitAudioContext)();const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
+  master=ctx.createGain();master.gain.value=$('vol').value/100;comp.connect(master);master.connect(ctx.destination);
+  const conv=ctx.createConvolver(),len=ctx.sampleRate*3,ir=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.2}conv.buffer=ir;
+  dry=ctx.createGain();dry.gain.value=.78;wet=ctx.createGain();wet.gain.value=.38;dry.connect(comp);conv.connect(wet);wet.connect(comp);dry.conv=conv}
+function newBus(){const g=ctx.createGain();g.connect(dry);g.connect(dry.conv);return g}
+function note(e,t){const f=440*2**((e.m-69)/12),g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(f*7,6000);
+  const tau=Math.max(.35,Math.min(1.7,1.7-(e.m-45)*.03)),pk=e.v*.32;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.006);g.gain.setTargetAtTime(0,t+.01,tau);g.gain.setTargetAtTime(0,t+e.d,.18);
+  [['sine',1,1],['triangle',2,.14],['sine',3,.05],['sine',4.01,.025]].forEach(([ty,h,a])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=ty;o.frequency.value=f*h;og.gain.value=a;o.connect(og);og.connect(lp);o.start(t);o.stop(t+e.d+1.2)});
+  lp.connect(g);g.connect(bus)}
+function tick(){const T=tracks[cur];if(!T.ev||!playing)return;const now=ctx.currentTime;while(idx<T.ev.length&&startAt+T.ev[idx].t<now+.3){const e=T.ev[idx++],t=Math.max(now,startAt+e.t);note(e,t);vis.push({on:t,off:t+Math.min(e.d,1.2),m:e.m,s:0})}
+  if(now-startAt>T.len)go(cur+1)}
+function frame(){if(ctx){const now=ctx.currentTime;vis=vis.filter(v=>{if(!v.s&&now>=v.on){v.s=1;lit[v.m]=(lit[v.m]||0)+1;keyEl[v.m]?.classList.add('on')}if(v.s&&now>=v.off){lit[v.m]--;if(!lit[v.m])keyEl[v.m]?.classList.remove('on');return false}return true})}
+  const T=tracks[cur];let el=0,len=T.len||0;if(audio){el=audio.currentTime||0;len=audio.duration||0}else if(ctx&&bus)el=Math.min(Math.max(0,ctx.currentTime-startAt),len);
+  $('cur').textContent=fmt(el);$('dur').textContent=fmt(len);$('prog').style.width=(len?Math.min(100,el/len*100):0)+'%';requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function clearKeys(){vis=[];for(const m in lit){lit[m]=0;keyEl[m]?.classList.remove('on')}}
+function stopCurrent(){if(bus){const b=bus;b.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>b.disconnect(),2000);bus=null}if(audio){audio.pause();audio=null}clearInterval(timer);clearKeys()}
+function show(){const T=tracks[cur];$('who').textContent=T.who;$('what').textContent=T.what;$('lbl').textContent=T.lbl;renderList()}
+function go(i){cur=(i+tracks.length)%tracks.length;stopCurrent();show();if(playing)start()}
+function start(){const T=tracks[cur];if(T.url){audio=new Audio(T.url);audio.volume=$('vol').value/100;audio.onended=()=>go(cur+1);audio.play().catch(()=>{});startAt=0;return}
+  if(ctx.state=='suspended')ctx.resume();bus=newBus();idx=0;startAt=ctx.currentTime+.15;timer=setInterval(tick,40);tick()}
+function setPlaying(p){playing=p;stage.classList.toggle('playing',p);$('pi').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('play').setAttribute('aria-label',p?'Pauza':'Chalish')}
+
+$('play').addEventListener('click',()=>{if(!ctx)setupAudio();if(!playing){setPlaying(true);if(audio){audio.play().catch(()=>{});return}if(bus&&ctx.state=='suspended'){ctx.resume();return}start()}else{setPlaying(false);if(audio)audio.pause();else ctx.suspend()}});
+$('next').addEventListener('click',()=>{if(!ctx)setupAudio();if(ctx.state=='suspended'&&playing)ctx.resume();go(cur+1)});
+$('prev').addEventListener('click',()=>{if(!ctx)setupAudio();if(ctx.state=='suspended'&&playing)ctx.resume();go(cur-1)});
+const pick=li=>{if(!li)return;if(!ctx)setupAudio();if(ctx.state=='suspended')ctx.resume();setPlaying(true);go(+li.dataset.i)};
+list.addEventListener('click',e=>pick(e.target.closest('li')));
+list.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e.target.closest('li'))}});
+$('vol').addEventListener('input',e=>{const v=e.target.value/100;if(master)master.gain.setTargetAtTime(v,ctx.currentTime,.05);if(audio)audio.volume=v});
+$('file').addEventListener('change',e=>{[...e.target.files].forEach(f=>tracks.push({who:"Sizning faylingiz",what:f.name.replace(/\.[^.]+$/,''),y:'',lbl:'Sizniki',url:URL.createObjectURL(f)}));renderList();e.target.value=''});
+
+let gh='';for(let r=96;r<222;r+=4.2)gh+=`<circle cx="250" cy="250" r="${r.toFixed(1)}"${(Math.round(r)%17<2)?' stroke="#3a3334"':''}/>`;$('grooves').innerHTML=gh;
+renderList();
+}
+</script>
+</body>
+</html>
